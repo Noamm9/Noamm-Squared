@@ -24,8 +24,11 @@
     "fabricloader": ">=${loader_version}",
     "fabric-language-kotlin": ">=${fabric_kotlin_version}",
     "fabric-api": "*",
-    "noammaddons": "${noammaddons_version}",
+    "noammaddons": "${noammaddons_versions}",
     "java": ">=${java_version}",
     "minecraft": "${minecraft_version}"
+  },
+  "custom": {
+    "noammaddons-version": "${noammaddons_version}"
   }
 }
