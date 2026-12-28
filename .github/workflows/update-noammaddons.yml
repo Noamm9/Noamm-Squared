@@ -1,0 +1,60 @@
+name: Update NoammAddons
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    name: Bump NoammAddons version
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7.0.1
+        with:
+          show-progress: false
+
+      - name: Check for a new release
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          current=$(sed -n 's/^noammaddons_version=//p' gradle.properties)
+          latest=$(gh release view --repo Noamm9/NoammAddons --json tagName --jq .tagName)
+          echo "Current: $current, latest: $latest"
+          if [ "$current" = "$latest" ]; then exit 0; fi
+
+          sed -i "s/^noammaddons_version=.*/noammaddons_version=$latest/" gradle.properties
+          echo "version=$latest" >> "$GITHUB_OUTPUT"
+
+      - name: Set up JDK 25
+        if: steps.release.outputs.version
+        uses: actions/setup-java@v6.3.0
+        with:
+          java-version: "25"
+          distribution: microsoft
+          verify-signature: true
+
+      - name: Set up Gradle
+        if: steps.release.outputs.version
+        uses: gradle/actions/setup-gradle@v6.5.0
+
+      - name: Build every Minecraft version
+        if: steps.release.outputs.version
+        run: ./gradlew chiseledBuild
+
+      - name: Commit and push
+        if: steps.release.outputs.version
+        env:
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore(deps): bump na to $VERSION" gradle.properties
+          git push
