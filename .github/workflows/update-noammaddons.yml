@@ -6,6 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
+  actions: write
   contents: write
 
 jobs:
@@ -58,3 +59,13 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "chore(deps): bump na to $VERSION" gradle.properties
           git push
+
+      - name: Delete old runs
+        if: ${{ !steps.release.outputs.version }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for run in $(gh run list --workflow update-noammaddons.yml --status success --json databaseId --jq '.[].databaseId'); do
+            push=$(gh run view "$run" --json jobs --jq '.jobs[].steps[] | select(.name == "Commit and push").conclusion')
+            if [ "$push" = "skipped" ]; then gh run delete "$run"; fi
+          done
