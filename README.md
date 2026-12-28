@@ -7,7 +7,7 @@ Use this as a starting point for your own NoammAddons addon. It's set up for Kot
 1. Click **Use this template**, then clone your repo.
 2. Open it as a Gradle project. You'll need JDK 25, also selected as Gradle's JVM in your IDE.
 3. Change the mod name, ID and group in `gradle.properties`. Set `noammaddons_type` to `cheat` or `legit`, depending on which version of NoammAddons you want to use.
-4. Set `noammaddons_version` in `versions/<version>/gradle.properties` to the NoammAddons release you're building against.
+4. Set `noammaddons_version` in `gradle.properties` to the NoammAddons release you're building against.
 5. Rename the `untitled` packages, entrypoint, assets and mixin config for your mod.
 
 To add another Minecraft version, start in `settings.gradle.kts` and give it its own properties file under `versions/`.
