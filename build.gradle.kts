@@ -1,3 +1,4 @@
+import groovy.json.JsonOutput
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
@@ -12,6 +13,11 @@ val minecraftVersion = stonecutter.current.version
 val targetJavaVersion = 25
 val noammAddonsVersion = project.property("noammaddons_version") as String
 val noammAddonsType = project.property("noammaddons_type") as String
+val acceptedNoammAddonsVersions = if (noammAddonsType == "cheat") {
+    listOf(noammAddonsVersion, "999.0.0")
+} else {
+    listOf(noammAddonsVersion)
+}
 val modName = project.property("mod_name") as String
 val modId = project.property("mod_id") as String
 
@@ -85,10 +91,16 @@ val resourceProperties = mapOf(
     "noammaddons_version" to noammAddonsVersion
 )
 
+val noammAddonsVersionsJson = JsonOutput.toJson(acceptedNoammAddonsVersions)
+
 tasks.processResources {
     inputs.properties(resourceProperties)
+    inputs.property("noammaddons_versions", noammAddonsVersionsJson)
     filteringCharset = "UTF-8"
 
+    filesMatching("fabric.mod.json") {
+        filter { line -> line.replace("\"\${noammaddons_versions}\"", noammAddonsVersionsJson) }
+    }
     filesMatching(listOf("fabric.mod.json", "$modId.mixins.json")) {
         expand(resourceProperties)
     }
